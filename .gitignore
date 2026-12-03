@@ -1,0 +1,22 @@
+# Godot import cache and editor state
+.godot/
+*.import
+
+# Portable engine downloads and local tool state (never committed)
+.tools/
+*.zip
+*.tpz
+
+# Export output
+build/
+export/
+*.pck
+*.x86_64
+*.exe
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Local benchmark/soak artifacts
+artifacts/
