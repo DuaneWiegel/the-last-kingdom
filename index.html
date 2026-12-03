@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#12181c">
+<title>The Last Kingdom</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <header id="topbar">
+      <div id="brand">
+        <span class="brand-main">THE LAST KINGDOM</span>
+        <span class="brand-sub">A PIXEL REALM</span>
+      </div>
+      <div class="res-row">
+        <div class="chip" id="chip-gold" title="Gold"><span class="chip-ico" data-icon="coin"></span><span class="chip-val" id="val-gold">0</span><span class="chip-rate" id="rate-gold"></span></div>
+        <div class="chip" id="chip-mana" title="Mana"><span class="chip-ico" data-icon="crystal"></span><span class="chip-val" id="val-mana">0</span><span class="chip-rate" id="rate-mana"></span></div>
+        <div class="chip gold-chip" id="chip-crowns" title="Crowns"><span class="chip-ico" data-icon="crown"></span><span class="chip-val" id="val-crowns">0</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="kv" id="lvl-box">
+          <span class="kv-label">REALM</span>
+          <span class="kv-val" id="val-level">LV 1</span>
+          <span class="xpbar"><i id="xpfill"></i></span>
+        </div>
+        <div class="kv" title="Builders">
+          <span class="kv-label">BUILDERS</span>
+          <span class="kv-val" id="val-builders">2/2</span>
+        </div>
+        <button class="btn small" data-act="panel" data-arg="help">?</button>
+        <button class="btn small" data-act="panel" data-arg="settings">MENU</button>
+      </div>
+    </header>
+
+    <div id="wavebar">
+      <span id="wave-label">NEXT INVASION</span>
+      <span id="wave-time">--:--</span>
+      <span class="wave-track"><i id="wave-fill"></i></span>
+      <span id="wave-num">WAVE 0</span>
+    </div>
+
+    <aside id="sidebar">
+      <button class="sbtn" data-act="panel" data-arg="build"><span class="sico" data-icon="hammer"></span><b>BUILD</b></button>
+      <button class="sbtn" data-act="panel" data-arg="army"><span class="sico" data-icon="sword"></span><b>ARMY</b></button>
+      <button class="sbtn" data-act="panel" data-arg="heroes"><span class="sico" data-icon="shield"></span><b>HEROES</b></button>
+      <button class="sbtn" data-act="panel" data-arg="magic"><span class="sico" data-icon="book"></span><b>MAGIC</b></button>
+      <button class="sbtn" data-act="panel" data-arg="diplomacy"><span class="sico" data-icon="speech"></span><b>ENVOYS</b></button>
+      <button class="sbtn raid" data-act="panel" data-arg="raid"><span class="sico" data-icon="sword"></span><b>RAID</b></button>
+    </aside>
+
+    <button id="collect-btn" data-act="collectAll"><span>COLLECT</span></button>
+    <div id="inspector"></div>
+    <div id="log"></div>
+    <div id="toasts"></div>
+    <div id="panel-root"></div>
+    <div id="battle-root"></div>
+  </div>
+  <div id="boot">
+    <div class="boot-inner">
+      <h1>THE LAST KINGDOM</h1>
+      <p class="boot-sub">A KINGDOM MANAGEMENT SIMULATOR · ALL ART GENERATED IN CODE</p>
+      <div class="boot-buttons">
+        <button class="btn big" id="btn-continue">CONTINUE</button>
+        <button class="btn big" id="btn-new">NEW REALM</button>
+      </div>
+      <p class="boot-hint">LEFT DRAG TO PAN · WHEEL TO ZOOM · CLICK A BUILDING TO MANAGE IT</p>
+    </div>
+  </div>
+</div>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/art.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
