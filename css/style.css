@@ -22,6 +22,7 @@
 html, body {
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #0b0f11;
   color: var(--text);
   font-family: ui-monospace, "DejaVu Sans Mono", "Lucida Console", "Courier New", monospace;
@@ -40,6 +41,7 @@ html, body {
   height: 100%;
   display: block;
   cursor: crosshair;
+  touch-action: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -455,27 +457,184 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .bstat { display: flex; flex-direction: column; align-items: center; font-size: 9px; letter-spacing: 1px; color: var(--muted); }
 .bstat b { font-size: 16px; color: #ffe9a8; }
 
+#hud {
+  display: none;
+}
+body.playing #hud {
+  display: flex;
+}
+
 #boot {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 40%, #17242b, #080b0d 70%);
   z-index: 100;
+  overflow: hidden;
+  background: #070b0e;
 }
 #boot.hidden { display: none; }
-.boot-inner { text-align: center; padding: 20px; max-width: 620px; }
-.boot-inner h1 {
-  font-size: clamp(24px, 5vw, 42px);
-  letter-spacing: 8px;
-  color: var(--gold);
-  text-shadow: 4px 4px 0 #3a2400, 0 0 30px rgba(240,200,80,.25);
-  margin-bottom: 10px;
+
+.boot-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 12% 22%, #9fb8c8 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 12%, #d8e8f0 50%, transparent 51%),
+    radial-gradient(1px 1px at 42% 30%, #8fa8b8 50%, transparent 51%),
+    radial-gradient(2px 2px at 61% 16%, #e8f4ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 74% 28%, #a8c0d0 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 10%, #d0e0f0 50%, transparent 51%),
+    radial-gradient(1px 1px at 18% 44%, #90a8b8 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 40%, #b8ccd8 50%, transparent 51%),
+    radial-gradient(1px 1px at 82% 44%, #c8d8e8 50%, transparent 51%),
+    radial-gradient(circle at 50% 78%, #1d3a44 0%, #12222a 42%, #080c0f 78%);
+  animation: skyFade 6s ease-out both;
 }
-.boot-sub { font-size: 10px; letter-spacing: 2px; color: #6f8490; margin-bottom: 26px; }
-.boot-buttons { display: flex; gap: 12px; justify-content: center; margin-bottom: 22px; }
-.boot-hint { font-size: 9px; letter-spacing: 1px; color: #566a72; }
+@keyframes skyFade { from { opacity: 0; } }
+
+.boot-hills {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(180deg, #16303a 0%, #0d1a20 70%);
+  clip-path: polygon(0% 62%, 9% 46%, 18% 58%, 29% 34%, 39% 52%, 49% 40%, 60% 56%, 71% 38%, 82% 54%, 92% 44%, 100% 58%, 100% 100%, 0% 100%);
+  opacity: 0.9;
+}
+.boot-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%);
+  pointer-events: none;
+}
+
+.boot-card {
+  position: relative;
+  text-align: center;
+  padding: 26px 30px 22px;
+  width: min(680px, 92vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  animation: bootIn .5s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes bootIn { from { transform: translateY(10px) scale(.98); opacity: 0; } }
+.boot-crest {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 6px 14px rgba(240,200,80,.22));
+  image-rendering: pixelated;
+  margin-bottom: 6px;
+}
+.boot-card h1 {
+  font-size: clamp(22px, 5.2vw, 40px);
+  letter-spacing: clamp(3px, 1.2vw, 9px);
+  color: #f0c850;
+  font-weight: 700;
+  text-shadow: 3px 3px 0 #3a2400, 0 0 34px rgba(240,200,80,.28);
+  margin-bottom: 8px;
+}
+.boot-sub {
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: #7f97a3;
+  margin-bottom: 26px;
+}
+.boot-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: stretch;
+  max-width: 320px;
+  margin: 0 auto 14px;
+}
+.boot-buttons .btn.big { padding: 12px 18px; font-size: 13px; letter-spacing: 2px; }
+.boot-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.boot-hint {
+  font-size: 10px;
+  line-height: 1.6;
+  color: #7f97a3;
+  max-width: 430px;
+  margin: 0 auto 10px;
+  letter-spacing: .5px;
+}
+.boot-foot {
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #4e626b;
+}
+.boot-help {
+  display: none;
+  text-align: left;
+  margin: 0 auto 16px;
+  max-width: 460px;
+  border: 2px solid #35454e;
+  background: rgba(10,16,20,.82);
+  padding: 12px 14px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #b8c8d0;
+}
+.boot-help.open { display: block; }
+.boot-help b { color: #f0c850; display: block; margin-bottom: 2px; font-size: 9px; letter-spacing: 1px; }
+.boot-help p { margin-bottom: 8px; }
+.boot-help p:last-child { margin-bottom: 0; }
+
+#fatal {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #0b0f11;
+  z-index: 300;
+  padding: 20px;
+}
+#fatal.on { display: flex; }
+.fatal-card {
+  max-width: 620px;
+  border: 2px solid #8a3a30;
+  background: #1a1416;
+  padding: 18px 20px;
+}
+.fatal-card h2 { color: #f08070; font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
+.fatal-sub { font-size: 10px; color: #b8a8a8; margin-bottom: 10px; line-height: 1.5; }
+.fatal-card pre {
+  font-size: 10px;
+  color: #ffd0c0;
+  background: #0d0a0b;
+  padding: 10px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  max-height: 220px;
+  margin-bottom: 12px;
+  border-left: 3px solid #8a3a30;
+}
+#noscript-card {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  background: #0b0f11;
+  color: #d8e2e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 30px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#noscript-card h2 { color: #f0c850; letter-spacing: 2px; font-size: 15px; }
 
 .help-list { display: flex; flex-direction: column; gap: 9px; }
 .help-item { display: flex; gap: 10px; font-size: 11px; color: #b8c8d0; line-height: 1.5; }

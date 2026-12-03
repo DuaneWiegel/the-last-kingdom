@@ -1,0 +1,29 @@
+{
+  "name": "The Last Kingdom",
+  "short_name": "Last Kingdom",
+  "description": "A pixel-art kingdom management simulator: build, recruit heroes, research magic, forge alliances and survive the Ashen Horde.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f11",
+  "theme_color": "#0b0f11",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

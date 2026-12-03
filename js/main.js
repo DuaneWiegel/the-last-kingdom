@@ -49,6 +49,8 @@
   };
   Game.sfx = Sfx;
 
+  Game.soundOn = true;
+  Game.newArmed = false;
   Game.mode = 'village';
   Game.state = null;
   Game.world = null;
@@ -85,19 +87,63 @@
     Game.raidTargets = list;
   };
 
+  Game.hasSave = function () {
+    try { return !!(typeof localStorage !== 'undefined' && localStorage.getItem(D.SAVE_KEY)); } catch (e) { return false; }
+  };
+
+  Game.setSound = function (on) {
+    Game.soundOn = !!on;
+    Sfx.enabled = !!on;
+    if (Game.state) Game.state.muted = !on;
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('tlk_sound', on ? '1' : '0'); } catch (e) {}
+  };
+
+  Game.toggleFullscreen = function () {
+    var el = document.documentElement;
+    var doc = document;
+    var active = doc.fullscreenElement || doc.webkitFullscreenElement;
+    try {
+      if (active) {
+        (doc.exitFullscreen || doc.webkitExitFullscreen || function () {}).call(doc);
+      } else {
+        (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el);
+      }
+    } catch (e) {}
+  };
+
+  Game.requestNew = function () {
+    var btn = document.getElementById('btn-new');
+    if (Game.hasSave() && !Game.newArmed) {
+      Game.newArmed = true;
+      btn.textContent = 'ERASE SAVE? CLICK AGAIN';
+      btn.classList.add('danger');
+      setTimeout(function () {
+        Game.newArmed = false;
+        btn.textContent = 'NEW KINGDOM';
+        btn.classList.remove('danger');
+      }, 4000);
+      return;
+    }
+    Game.newArmed = false;
+    State.clearSave();
+    if (btn) { btn.textContent = 'NEW KINGDOM'; btn.classList.remove('danger'); }
+    Game.boot(false);
+  };
+
   Game.boot = function (useSave) {
     if (Sfx) Sfx.ensure();
     var loaded = useSave ? State.load() : null;
     if (loaded) {
       Game.state = loaded;
       State.applyOffline(Game.state);
+      Game.setSound(!Game.state.muted);
       UI.toast('Realm restored', 'good');
     } else {
       Game.state = State.create();
+      Game.state.muted = !Game.soundOn;
+      Sfx.enabled = Game.soundOn;
       UI.toast('A new kingdom rises', 'epic');
     }
-    Game.state.muted = !!Game.state.muted;
-    Sfx.enabled = !Game.state.muted;
     Game.scout();
     Game.mode = 'village';
     Game.world = null;
@@ -133,9 +179,8 @@
   };
 
   Game.toggleMute = function () {
-    Game.state.muted = !Game.state.muted;
-    Sfx.enabled = !Game.state.muted;
-    UI.toast(Game.state.muted ? 'Sound off' : 'Sound on');
+    Game.setSound(!Game.soundOn);
+    UI.toast(Game.soundOn ? 'Sound on' : 'Sound off');
   };
 
   Game.collect = function (id) {
@@ -616,7 +661,26 @@
     }
   }
 
+  function fatal(msg) {
+    try {
+      var box = document.getElementById('fatal');
+      var pre = document.getElementById('fatal-msg');
+      if (pre) pre.textContent = String(msg).slice(0, 1200);
+      if (box) box.classList.add('on');
+      var boot = document.getElementById('boot');
+      if (boot) boot.classList.add('hidden');
+    } catch (e) {}
+  }
+  Game.fatal = fatal;
+
   function init() {
+    window.addEventListener('error', function (e) {
+      fatal((e.message || 'Script error') + (e.filename ? '\n' + e.filename + ':' + (e.lineno || 0) : ''));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      fatal('Unhandled rejection: ' + (r && r.message ? r.message : r));
+    });
     canvas = document.getElementById('view');
     Render.init(canvas);
     Render.resize();
@@ -624,15 +688,15 @@
     UI.init(Game);
     bindInput();
 
-    var has = false;
-    try { has = !!(typeof localStorage !== 'undefined' && localStorage.getItem(D.SAVE_KEY)); } catch (e) { has = false; }
-    UI.setBootContinue(has);
-    if (has) {
-      var probe = State.load();
-      if (probe) {
-        document.getElementById('btn-continue').textContent = 'CONTINUE · LEVEL ' + probe.level;
-      }
-    }
+    try {
+      var pref = localStorage.getItem('tlk_sound');
+      if (pref !== null) Game.soundOn = pref === '1';
+    } catch (e) {}
+    var has = Game.hasSave();
+    var probe = has ? State.load() : null;
+    UI.setBootContinue(!!probe, probe ? probe.level : 0);
+    UI.bootLabels();
+    document.addEventListener('fullscreenchange', function () { UI.bootLabels(); });
 
     window.addEventListener('resize', function () {
       Render.resize();

@@ -1024,7 +1024,7 @@
     if (!res) return { gold: 0, mana: 0, crowns: 0, xp: 0 };
     if (world.resultApplied) return world.appliedResult;
     world.resultApplied = true;
-    var out = { gold: 0, mana: 0, crowns: 0, xp: 0, pct: res.pct, stars: res.stars };
+    var out = { gold: 0, mana: 0, crowns: 0, xp: 0, pct: res.pct, stars: res.stars, surrender: !!res.surrender };
     var State = root.State;
     if (world.mode === 'raid') {
       st.stats.raids++;

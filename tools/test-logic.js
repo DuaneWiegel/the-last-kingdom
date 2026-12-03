@@ -212,7 +212,7 @@ Combat.finish(surWorld, 'surrender');
 const surRes = Combat.applyBattleResult(st, surWorld);
 eq('surrender gives no crowns', st.res.crowns, crownsBefore);
 eq('surrender does not advance wave', st.wave, waveBefore);
-check('surrender flagged', surRes.crowns === 0);
+check('surrender flagged', surRes.crowns === 0 && surRes.surrender === true);
 
 console.log('=== wave scaling ===');
 for (let wv = 1; wv <= 12; wv++) {

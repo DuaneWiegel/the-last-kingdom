@@ -48,20 +48,52 @@
   UI.init = function (g) {
     game = g;
     document.addEventListener('click', onClick, false);
-    document.getElementById('btn-continue').addEventListener('click', function () { game.boot(true); });
-    document.getElementById('btn-new').addEventListener('click', function () { game.boot(false); });
+    var bCont = document.getElementById('btn-continue');
+    var bNew = document.getElementById('btn-new');
+    bCont.addEventListener('click', function () { if (!bCont.disabled) game.boot(true); });
+    bNew.addEventListener('click', function () { game.requestNew(); });
+    document.getElementById('btn-howto').addEventListener('click', function () {
+      document.getElementById('boot-help').classList.toggle('open');
+    });
+    document.getElementById('btn-sound').addEventListener('click', function () {
+      game.setSound(!game.soundOn);
+      UI.bootLabels();
+    });
+    document.getElementById('btn-full').addEventListener('click', function () {
+      game.toggleFullscreen();
+      setTimeout(UI.bootLabels, 120);
+    });
+    var reload = document.getElementById('fatal-reload');
+    if (reload) reload.addEventListener('click', function () { location.reload(); });
     document.addEventListener('contextmenu', function (e) {
       if (game.buildMode) { e.preventDefault(); game.cancelBuild(); }
     });
     UI.paintIcons(document);
   };
 
-  UI.hideBoot = function () { document.getElementById('boot').classList.add('hidden'); };
-  UI.showBoot = function () { document.getElementById('boot').classList.remove('hidden'); };
-  UI.setBootContinue = function (has) {
+  UI.hideBoot = function () {
+    document.getElementById('boot').classList.add('hidden');
+    document.body.classList.add('playing');
+  };
+  UI.showBoot = function () {
+    document.getElementById('boot').classList.remove('hidden');
+    document.body.classList.remove('playing');
+    UI.bootLabels();
+  };
+  UI.setBootContinue = function (has, level) {
     var b = document.getElementById('btn-continue');
     b.disabled = !has;
-    b.textContent = has ? 'CONTINUE' : 'NO SAVE YET';
+    b.textContent = has ? ('CONTINUE' + (level ? ' · LV ' + level : '')) : 'NO SAVE YET';
+    b.classList.toggle('primary', !!has);
+  };
+  UI.bootLabels = function () {
+    var s = document.getElementById('btn-sound');
+    if (s && game) s.textContent = 'SOUND: ' + (game.soundOn ? 'ON' : 'OFF');
+    var f = document.getElementById('btn-full');
+    if (f) {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      f.textContent = on ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+    }
   };
 
   function onClick(e) {
